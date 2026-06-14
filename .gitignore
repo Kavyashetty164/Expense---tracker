@@ -1,6 +1,2 @@
-venv/
-__pycache__/
-*.pyc
-*.db
-.env
-.vscode/
+# Created by venv; see https://docs.python.org/3/library/venv.html
+*
