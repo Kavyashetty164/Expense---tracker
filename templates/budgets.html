@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Budgets — SpendSmart{% endblock %}
+{% block page_title %}Budget Manager{% endblock %}
+{% block page_sub %}Set and track your monthly spending limits{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem">
+  <div>
+    <h2 style="font-size:1rem;font-weight:700;color:var(--navy)">Monthly Budgets</h2>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:2px">Set limits per category to control your spending</p>
+  </div>
+  <span class="month-tag">📅 {{ current_month }}</span>
+</div>
+
+{% set ci = {
+  'Food & Dining':      ('🍽️','#FFF0F0','#DC2626'),
+  'Travel & Transport': ('✈️','#ECFEFF','#0891B2'),
+  'Shopping':           ('🛍️','#F5F3FF','#7C3AED'),
+  'Mobile Recharge':    ('📱','#ECFEFF','#0E7490'),
+  'Bills & Utilities':  ('💡','#FFFBEB','#B45309'),
+  'Entertainment':      ('🎬','#FDF2F8','#DB2777'),
+  'Education':          ('📚','#EFF6FF','#1D4ED8'),
+  'Health & Medical':   ('🏥','#ECFDF5','#059669'),
+  'Other':              ('📦','#F5F3FF','#6D28D9'),
+} %}
+
+<div class="budget-grid">
+{% for item in data %}
+{% set c = ci.get(item.category, ('📦','#F5F3FF','#6D28D9')) %}
+<div class="budget-card">
+  <div class="budget-card-top">
+    <div class="budget-head">
+      <div class="budget-ico" style="background:{{ c[1] }}">{{ c[0] }}</div>
+      <div>
+        <div class="budget-cat-name">{{ item.category }}</div>
+        <div class="budget-cat-spent">₹{{ "{:,.0f}".format(item.spent) }} spent this month</div>
+      </div>
+    </div>
+    {% if item.limit > 0 %}
+      <div class="prog-track">
+        <div class="prog-fill {% if item.pct>=90 %}over{% elif item.pct>=70 %}warn{% else %}safe{% endif %}" style="width:{{ item.pct }}%"></div>
+      </div>
+      <div class="budget-meta">
+        <span>Limit: ₹{{ "{:,.0f}".format(item.limit) }}</span>
+        <span class="budget-pct {% if item.pct>=90 %}over{% elif item.pct>=70 %}warn{% else %}safe{% endif %}">{{ item.pct }}% used</span>
+      </div>
+    {% else %}
+      <div style="font-size:0.75rem;color:var(--muted);font-style:italic;margin:8px 0">No budget limit set</div>
+    {% endif %}
+  </div>
+  <form method="POST" class="budget-card-form">
+    <input type="hidden" name="category" value="{{ item.category }}">
+    <input type="number" name="limit" placeholder="Set monthly limit ₹" value="{{ item.limit|int if item.limit>0 else '' }}" step="1" min="0">
+    <button type="submit" class="btn btn-primary btn-sm" style="background:{{ c[2] }};box-shadow:none;flex-shrink:0">Set</button>
+  </form>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

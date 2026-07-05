@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sign In — SpendSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">💰</div>
+      <span class="auth-brand-name">SpendSmart</span>
+    </div>
+    <div class="auth-headline">Take control of your <span>finances</span> today.</div>
+    <div class="auth-desc">Track every rupee, set smart budgets, and understand your spending patterns with beautiful insights.</div>
+    <div class="auth-features">
+      <div class="auth-feature">Real-time expense tracking</div>
+      <div class="auth-feature">Visual charts & analytics</div>
+      <div class="auth-feature">Category-wise budget alerts</div>
+      <div class="auth-feature">Export reports to CSV</div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-box">
+      <div class="auth-form-title">Welcome back</div>
+      <div class="auth-form-sub">Sign in to your SpendSmart account</div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for c,m in messages %}<div class="alert alert-{{ c }}">{{ m }}</div>{% endfor %}{% endif %}
+      {% endwith %}
+      <div class="auth-card">
+        <form method="POST" style="display:flex;flex-direction:column;gap:1rem">
+          <div class="field">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Enter your username" required autofocus>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="justify-content:center;padding:10px">Sign In →</button>
+        </form>
+      </div>
+      <div class="auth-form-footer">Don't have an account? <a href="{{ url_for('register') }}">Create one free</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

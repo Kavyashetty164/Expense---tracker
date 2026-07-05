@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Profile — SpendSmart{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block page_sub %}Manage your account settings{% endblock %}
+
+{% block content %}
+<div class="profile-layout">
+
+  <!-- Left: Profile card -->
+  <div>
+    <div class="profile-card">
+      <div class="profile-banner"></div>
+
+      <!-- Avatar section -->
+      <div style="padding:0 1.4rem;margin-top:-32px;margin-bottom:0.5rem">
+        <div style="position:relative;display:inline-block">
+          {% if user.photo %}
+            <img src="{{ user.photo }}" class="profile-avatar" id="avatarImg" alt="Avatar">
+          {% else %}
+            <div class="profile-avatar-placeholder" id="avatarPlaceholder">{{ user.name[0].upper() }}</div>
+          {% endif %}
+          <!-- Green online dot -->
+          <span style="position:absolute;bottom:4px;right:4px;width:12px;height:12px;background:#22C55E;border-radius:50%;border:2px solid #fff"></span>
+        </div>
+      </div>
+
+      <div class="profile-info">
+        <div class="profile-name">{{ user.name }}</div>
+        <div class="profile-username">@{{ user.username }}</div>
+
+        <!-- Photo action buttons -->
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button onclick="document.getElementById('photoInput').click()" class="btn btn-primary btn-sm">
+            📷 {% if user.photo %}Change Photo{% else %}Add Photo{% endif %}
+          </button>
+          {% if user.photo %}
+          <button onclick="document.getElementById('viewModal').style.display='flex'" class="btn btn-outline btn-sm">
+            👁 View Photo
+          </button>
+          <form method="POST" action="{{ url_for('delete_photo') }}" onsubmit="return confirm('Remove profile photo?')" style="display:inline">
+            <button type="submit" class="btn btn-danger btn-sm">🗑 Remove</button>
+          </form>
+          {% endif %}
+        </div>
+
+        <!-- Hidden upload form -->
+        <form method="POST" action="{{ url_for('profile') }}" enctype="multipart/form-data" id="photoForm">
+          <input type="file" id="photoInput" name="photo" accept="image/*" style="display:none"
+                 onchange="document.getElementById('photoForm').submit()">
+        </form>
+      </div>
+
+      <div class="profile-stat-row">
+        <div class="p-stat">
+          <div class="p-stat-val">{{ stats.total_expenses }}</div>
+          <div class="p-stat-lbl">Expenses</div>
+        </div>
+        <div class="p-stat">
+          <div class="p-stat-val">₹{{ "{:,.0f}".format(stats.this_month) }}</div>
+          <div class="p-stat-lbl">This Month</div>
+        </div>
+        <div class="p-stat">
+          <div class="p-stat-val">₹{{ "{:,.0f}".format(stats.this_year) }}</div>
+          <div class="p-stat-lbl">This Year</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Edit form -->
+  <div>
+    <div class="form-card">
+      <div class="form-card-header">
+        <h2>Edit Profile</h2>
+        <p>Update your account information</p>
+      </div>
+      <form method="POST" action="{{ url_for('profile') }}" enctype="multipart/form-data">
+        <div class="form-card-body">
+          <div class="field">
+            <label>Display Name</label>
+            <input type="text" name="name" value="{{ user.name }}" required>
+          </div>
+          <div class="field">
+            <label>Username</label>
+            <input type="text" value="@{{ user.username }}" disabled style="opacity:0.5;cursor:not-allowed">
+            <span class="field-hint">Username cannot be changed</span>
+          </div>
+          <div class="divider"></div>
+          <div class="field">
+            <label>Current Password</label>
+            <input type="password" name="current_password" placeholder="Enter your current password">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>New Password</label>
+              <input type="password" name="new_password" placeholder="New password">
+            </div>
+            <div class="field">
+              <label>Confirm New Password</label>
+              <input type="password" name="confirm_password" placeholder="Confirm new password">
+            </div>
+          </div>
+          <div class="field-hint">Leave password fields blank if you do not want to change your password.</div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Photo info card -->
+    <div class="form-card" style="margin-top:1rem">
+      <div class="form-card-header">
+        <h2>Profile Photo</h2>
+        <p>Manage your profile picture</p>
+      </div>
+      <div class="form-card-body">
+        <div style="display:flex;align-items:center;gap:1.2rem">
+          <!-- Preview -->
+          <div style="flex-shrink:0">
+            {% if user.photo %}
+              <img src="{{ user.photo }}" style="width:72px;height:72px;border-radius:12px;object-fit:cover;border:2px solid var(--border)">
+            {% else %}
+              <div style="width:72px;height:72px;border-radius:12px;background:var(--indigo-lt);display:flex;align-items:center;justify-content:center;font-size:1.8rem;border:2px dashed var(--border)">
+                👤
+              </div>
+            {% endif %}
+          </div>
+          <div style="flex:1">
+            <div style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:4px">
+              {% if user.photo %}Photo uploaded{% else %}No photo yet{% endif %}
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-bottom:10px">
+              Accepted formats: JPG, PNG, WEBP · Max size: 2MB
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button onclick="document.getElementById('photoInput').click()" class="btn btn-outline btn-sm">
+                ⬆️ Upload New Photo
+              </button>
+              {% if user.photo %}
+              <button onclick="document.getElementById('viewModal').style.display='flex'" class="btn btn-ghost btn-sm">
+                🔍 View Full Size
+              </button>
+              <form method="POST" action="{{ url_for('delete_photo') }}" onsubmit="return confirm('Remove your profile photo?')">
+                <button type="submit" class="btn btn-danger btn-sm">✕ Remove Photo</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View Photo Modal -->
+{% if user.photo %}
+<div id="viewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(4px)"
+     onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff;border-radius:16px;padding:1.5rem;max-width:420px;width:90%;text-align:center;box-shadow:0 25px 50px rgba(0,0,0,0.3)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <h3 style="font-size:0.95rem;font-weight:700;color:var(--navy)">Profile Photo</h3>
+      <button onclick="document.getElementById('viewModal').style.display='none'"
+              style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--muted);line-height:1">✕</button>
+    </div>
+    <img src="{{ user.photo }}" style="width:100%;max-width:300px;height:300px;object-fit:cover;border-radius:12px;border:2px solid var(--border)">
+    <div style="margin-top:1rem;display:flex;gap:8px;justify-content:center">
+      <button onclick="document.getElementById('photoInput').click()" class="btn btn-primary btn-sm">📷 Change</button>
+      <form method="POST" action="{{ url_for('delete_photo') }}" onsubmit="return confirm('Remove photo?')">
+        <button type="submit" class="btn btn-danger btn-sm">🗑 Remove</button>
+      </form>
+      <button onclick="document.getElementById('viewModal').style.display='none'" class="btn btn-outline btn-sm">Close</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

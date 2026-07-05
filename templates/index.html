@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SpendSmart{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}Here's your financial overview{% endblock %}
+
+{% block content %}
+{% for w in warnings %}
+<div class="alert alert-warning">Budget alert: <strong>{{ w.category }}</strong> — ₹{{ "%.0f"|format(w.spent) }} of ₹{{ "%.0f"|format(w.limit) }} used ({{ w.pct }}%)</div>
+{% endfor %}
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card indigo">
+    <div class="kpi-header">
+      <div class="kpi-label">{{ current_month }} Spending</div>
+      <div class="kpi-icon indigo">💸</div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.0f}".format(monthly_total) }}</div>
+    <div class="kpi-sub">This month's total</div>
+  </div>
+  <div class="kpi-card green">
+    <div class="kpi-header">
+      <div class="kpi-label">Today</div>
+      <div class="kpi-icon green">📅</div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.0f}".format(today_total) }}</div>
+    <div class="kpi-sub">Spent today</div>
+  </div>
+  <div class="kpi-card amber">
+    <div class="kpi-header">
+      <div class="kpi-label">Transactions</div>
+      <div class="kpi-icon amber">🧾</div>
+    </div>
+    <div class="kpi-value">{{ total_count }}</div>
+    <div class="kpi-sub">All time records</div>
+  </div>
+  <div class="kpi-card purple">
+    <div class="kpi-header">
+      <div class="kpi-label">Top Category</div>
+      <div class="kpi-icon purple">🏆</div>
+    </div>
+    <div class="kpi-value" style="font-size:1rem;padding-top:4px">
+      {% if by_category %}{{ by_category|dictsort(by='value')|reverse|first|first|truncate(13,true,'') }}{% else %}—{% endif %}
+    </div>
+    <div class="kpi-sub">Highest spend</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="icon">📈</span> Monthly Spending — {{ current_year }}</div>
+      <div class="card-actions">
+        <span style="font-size:0.72rem;color:var(--muted)">🔴 Above average &nbsp; 🔵 Normal</span>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="barChart" height="110"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="icon">🍩</span> {{ current_month }} Breakdown</div>
+    </div>
+    <div class="chart-wrap">
+      {% if cat_labels %}
+        <canvas id="donutChart" height="170"></canvas>
+      {% else %}
+        <div class="empty-state" style="padding:2rem 0">
+          <span class="e-icon">📭</span>
+          <p>No data this month</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent Expenses Table -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><span class="icon">🕒</span> Recent Transactions</div>
+    <div class="card-actions">
+      <a href="{{ url_for('expenses') }}" class="card-link">View all →</a>
+    </div>
+  </div>
+  {% if expenses %}
+  <table class="data-table">
+    <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Note</th></tr></thead>
+    <tbody>
+    {% for e in expenses %}
+    {% set b = namespace(cls='badge-other',icon='📦') %}
+    {% if e.category=='Food & Dining' %}{% set b.cls='badge-food' %}{% set b.icon='🍽️' %}
+    {% elif e.category=='Travel & Transport' %}{% set b.cls='badge-travel' %}{% set b.icon='✈️' %}
+    {% elif e.category=='Shopping' %}{% set b.cls='badge-shop' %}{% set b.icon='🛍️' %}
+    {% elif e.category=='Mobile Recharge' %}{% set b.cls='badge-mobile' %}{% set b.icon='📱' %}
+    {% elif e.category=='Bills & Utilities' %}{% set b.cls='badge-bills' %}{% set b.icon='💡' %}
+    {% elif e.category=='Entertainment' %}{% set b.cls='badge-entert' %}{% set b.icon='🎬' %}
+    {% elif e.category=='Education' %}{% set b.cls='badge-edu' %}{% set b.icon='📚' %}
+    {% elif e.category=='Health & Medical' %}{% set b.cls='badge-health' %}{% set b.icon='🏥' %}
+    {% endif %}
+    <tr>
+      <td class="col-muted">{{ e.date }}</td>
+      <td><strong>{{ e.title }}</strong></td>
+      <td><span class="badge {{ b.cls }}">{{ b.icon }} {{ e.category }}</span></td>
+      <td class="col-amount">₹{{ "{:,.2f}".format(e.amount) }}</td>
+      <td class="col-muted">{{ e.note or "—" }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <span class="e-icon">🧾</span>
+    <h4>No expenses yet</h4>
+    <p>Start tracking your spending</p>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary btn-sm">Add First Expense</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Bar chart
+new Chart(document.getElementById('barChart').getContext('2d'), {
+  type:'bar',
+  data:{
+    labels:{{ trend_labels|tojson }},
+    datasets:[{ label:'Spending', data:{{ trend_data|tojson }},
+      backgroundColor:{{ trend_colors|tojson }},
+      borderRadius:6, borderSkipped:false, maxBarThickness:36
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>'₹'+c.raw.toLocaleString('en-IN') }}},
+    scales:{
+      y:{ beginAtZero:true, grid:{color:'#F1F5F9'}, ticks:{callback:v=>'₹'+v.toLocaleString('en-IN'), font:{size:11}} },
+      x:{ grid:{display:false}, ticks:{font:{size:11}} }
+    }
+  }
+});
+{% if cat_labels %}
+new Chart(document.getElementById('donutChart').getContext('2d'), {
+  type:'doughnut',
+  data:{
+    labels:{{ cat_labels|tojson }},
+    datasets:[{ data:{{ cat_data|tojson }},
+      backgroundColor:['#DC2626','#0891B2','#7C3AED','#0E7490','#D97706','#DB2777','#1D4ED8','#059669','#6D28D9'],
+      borderWidth:3, borderColor:'#fff', hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true, cutout:'68%',
+    plugins:{ legend:{ position:'bottom', labels:{ color:'#64748B', font:{size:11}, padding:10, boxWidth:10 }}}
+  }
+});
+{% endif %}
+</script>
+{% endblock %}

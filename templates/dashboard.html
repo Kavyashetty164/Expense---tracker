@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}All Expenses — SpendSmart{% endblock %}
+{% block page_title %}All Expenses{% endblock %}
+{% block page_sub %}Browse, search and manage your transactions{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><span class="icon">📋</span> Transaction History</div>
+    <span class="total-pill">Total: ₹{{ "{:,.2f}".format(total) }}</span>
+  </div>
+  <form method="GET" class="filter-bar">
+    <input type="text" name="search" placeholder="🔍  Search by title or note..." value="{{ search }}">
+    <select name="category">
+      {% for cat in categories %}
+      <option value="{{ cat }}" {% if cat==selected_cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    <a href="{{ url_for('expenses') }}" class="btn btn-outline btn-sm">Reset</a>
+  </form>
+
+  {% if expenses %}
+  <table class="data-table">
+    <thead><tr><th>#</th><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr></thead>
+    <tbody>
+    {% for e in expenses %}
+    {% set b = namespace(cls='badge-other',icon='📦') %}
+    {% if e.category=='Food & Dining' %}{% set b.cls='badge-food' %}{% set b.icon='🍽️' %}
+    {% elif e.category=='Travel & Transport' %}{% set b.cls='badge-travel' %}{% set b.icon='✈️' %}
+    {% elif e.category=='Shopping' %}{% set b.cls='badge-shop' %}{% set b.icon='🛍️' %}
+    {% elif e.category=='Mobile Recharge' %}{% set b.cls='badge-mobile' %}{% set b.icon='📱' %}
+    {% elif e.category=='Bills & Utilities' %}{% set b.cls='badge-bills' %}{% set b.icon='💡' %}
+    {% elif e.category=='Entertainment' %}{% set b.cls='badge-entert' %}{% set b.icon='🎬' %}
+    {% elif e.category=='Education' %}{% set b.cls='badge-edu' %}{% set b.icon='📚' %}
+    {% elif e.category=='Health & Medical' %}{% set b.cls='badge-health' %}{% set b.icon='🏥' %}
+    {% endif %}
+    <tr>
+      <td class="col-muted">{{ loop.index }}</td>
+      <td class="col-muted">{{ e.date }}</td>
+      <td><strong>{{ e.title }}</strong></td>
+      <td><span class="badge {{ b.cls }}">{{ b.icon }} {{ e.category }}</span></td>
+      <td class="col-amount">₹{{ "{:,.2f}".format(e.amount) }}</td>
+      <td class="col-muted">{{ e.note or "—" }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('delete_expense',expense_id=e.id) }}" onsubmit="return confirm('Delete this expense?')">
+          <button type="submit" class="del-btn" title="Delete">🗑</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <span class="e-icon">🔍</span>
+    <h4>No results found</h4>
+    <p>Try adjusting your search or filter</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
