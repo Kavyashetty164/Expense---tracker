@@ -214,10 +214,16 @@ strong { font-weight: 600; }
 }
 .card-title { font-size: 0.9rem; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
 .card-title .icon { font-size: 1rem; }
+.card-subtitle { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
 .card-actions { display: flex; align-items: center; gap: 8px; }
 .card-body { padding: 1.4rem; }
 .card-link { font-size: 0.78rem; color: var(--indigo); font-weight: 500; }
 .card-link:hover { text-decoration: underline; }
+
+@media (max-width: 880px) {
+  .card-header { flex-direction: column; align-items: stretch; gap: 0.8rem; }
+  .card-actions { justify-content: flex-start; flex-wrap: wrap; }
+}
 
 /* ══════════════════════════════════════
    CHARTS GRID
@@ -240,8 +246,13 @@ strong { font-weight: 600; }
 .data-table tr:last-child td { border-bottom: none; }
 .data-table tbody tr { transition: background 0.1s; }
 .data-table tbody tr:hover td { background: #F8FAFF; }
+.data-table th:nth-child(4), .data-table td.col-amount { text-align: right; }
 .col-amount { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
 .col-muted { color: var(--muted); font-size: 0.78rem; }
+.expense-title { font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.compact-table th, .compact-table td { padding: 10px 12px; }
+.compact-table td { white-space: nowrap; }
+.compact-table td:nth-child(2) { min-width: 240px; }
 
 /* ══════════════════════════════════════
    BADGES
@@ -260,6 +271,43 @@ strong { font-weight: 600; }
 .badge-edu     { background: #EFF6FF; color: #1D4ED8; }
 .badge-health  { background: #ECFDF5; color: #059669; }
 .badge-other   { background: #F5F3FF; color: #6D28D9; }
+
+.transactions { display: grid; gap: 0.75rem; }
+.transaction-row {
+  display: grid;
+  grid-template-columns: 120px minmax(210px, 1.5fr) 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+.transaction-row-head {
+  background: var(--bg);
+  border-color: transparent;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+  font-weight: 700;
+}
+.transaction-row-head .transaction-cell {
+  padding: 0;
+}
+.transaction-cell { min-width: 0; }
+.transaction-cell-date { color: var(--muted); font-size: 0.82rem; }
+.transaction-cell-desc .expense-title { font-size: 0.95rem; margin-bottom: 0.25rem; }
+.transaction-cell-cat { white-space: nowrap; }
+.transaction-cell-amount { text-align: right; white-space: nowrap; }
+.transaction-cell-action { text-align: right; }
+.transaction-row:nth-child(2n) { background: var(--bg); }
+
+@media (max-width: 860px) {
+  .transaction-row, .transaction-row-head { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; gap: 0.5rem; }
+  .transaction-row-head { display: none; }
+  .transaction-cell-action, .transaction-cell-amount, .transaction-cell-cat { text-align: left; }
+}
 
 /* ══════════════════════════════════════
    BUTTONS
@@ -532,7 +580,8 @@ strong { font-weight: 600; }
   .chart-wrap { padding: 0.8rem 1rem; }
 
   .data-table { font-size: 0.75rem; display: block; overflow-x: auto; }
-  .data-table th, .data-table td { padding: 8px 10px; white-space: nowrap; }
+  .data-table { font-size: 0.75rem; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .data-table th, .data-table td { padding: 8px 10px; white-space: normal; word-break: break-word; }
 
   .filter-bar { flex-direction: column; gap: 6px; }
   .filter-bar input, .filter-bar select { width: 100%; }
@@ -549,11 +598,13 @@ strong { font-weight: 600; }
   .profile-layout { grid-template-columns: 1fr; }
 
   .auth-page { flex-direction: column; }
-  .auth-left { display: none; }
+  .auth-left { display: flex; }
   .auth-left {
     width: 100%;
     padding: 1.5rem 1.25rem;
     min-height: 220px;
+    flex-direction: column;
+    justify-content: center;
   }
   .auth-left::before {
     width: 180px;

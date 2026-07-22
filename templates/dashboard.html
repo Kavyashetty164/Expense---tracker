@@ -6,57 +6,74 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span class="icon">📋</span> Transaction History</div>
-    <span class="total-pill">Total: ₹{{ "{:,.2f}".format(total) }}</span>
+    <div>
+      <div class="card-title"><span class="icon">📋</span> Transaction History</div>
+      <div class="card-subtitle">Showing {{ expenses|length }} entries · Total ₹{{ "{:,.2f}".format(total) }}</div>
+    </div>
+    <div class="card-actions">
+      <a href="{{ url_for('add_expense') }}" class="btn btn-primary btn-sm">➕ Add Expense</a>
+      <a href="{{ url_for('export_expenses') }}" class="btn btn-outline btn-sm">Export CSV</a>
+    </div>
   </div>
-  <form method="GET" class="filter-bar">
-    <input type="text" name="search" placeholder="🔍  Search by title or note..." value="{{ search }}">
-    <select name="category">
-      {% for cat in categories %}
-      <option value="{{ cat }}" {% if cat==selected_cat %}selected{% endif %}>{{ cat }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
-    <a href="{{ url_for('expenses') }}" class="btn btn-outline btn-sm">Reset</a>
-  </form>
+  <div class="card-body">
+    <form method="GET" class="filter-bar">
+      <input type="text" name="search" placeholder="🔍 Search by title..." value="{{ search }}">
+      <select name="category">
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat==selected_cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+      <a href="{{ url_for('expenses') }}" class="btn btn-outline btn-sm">Reset</a>
+    </form>
 
-  {% if expenses %}
-  <table class="data-table">
-    <thead><tr><th>#</th><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr></thead>
-    <tbody>
-    {% for e in expenses %}
-    {% set b = namespace(cls='badge-other',icon='📦') %}
-    {% if e.category=='Food & Dining' %}{% set b.cls='badge-food' %}{% set b.icon='🍽️' %}
-    {% elif e.category=='Travel & Transport' %}{% set b.cls='badge-travel' %}{% set b.icon='✈️' %}
-    {% elif e.category=='Shopping' %}{% set b.cls='badge-shop' %}{% set b.icon='🛍️' %}
-    {% elif e.category=='Mobile Recharge' %}{% set b.cls='badge-mobile' %}{% set b.icon='📱' %}
-    {% elif e.category=='Bills & Utilities' %}{% set b.cls='badge-bills' %}{% set b.icon='💡' %}
-    {% elif e.category=='Entertainment' %}{% set b.cls='badge-entert' %}{% set b.icon='🎬' %}
-    {% elif e.category=='Education' %}{% set b.cls='badge-edu' %}{% set b.icon='📚' %}
-    {% elif e.category=='Health & Medical' %}{% set b.cls='badge-health' %}{% set b.icon='🏥' %}
+    {% if expenses %}
+    <div class="transactions">
+      <div class="transaction-row transaction-row-head">
+        <div class="transaction-cell transaction-cell-date">Date</div>
+        <div class="transaction-cell transaction-cell-desc">Description</div>
+        <div class="transaction-cell transaction-cell-cat">Category</div>
+        <div class="transaction-cell transaction-cell-amount">Amount</div>
+        <div class="transaction-cell transaction-cell-action"></div>
+      </div>
+      {% for e in expenses %}
+      {% set b = namespace(cls='badge-other',icon='📦') %}
+      {% if e.category=='Food & Dining' %}{% set b.cls='badge-food' %}{% set b.icon='🍽️' %}
+      {% elif e.category=='Travel & Transport' %}{% set b.cls='badge-travel' %}{% set b.icon='✈️' %}
+      {% elif e.category=='Shopping' %}{% set b.cls='badge-shop' %}{% set b.icon='🛍️' %}
+      {% elif e.category=='Mobile Recharge' %}{% set b.cls='badge-mobile' %}{% set b.icon='📱' %}
+      {% elif e.category=='Bills & Utilities' %}{% set b.cls='badge-bills' %}{% set b.icon='💡' %}
+      {% elif e.category=='Entertainment' %}{% set b.cls='badge-entert' %}{% set b.icon='🎬' %}
+      {% elif e.category=='Education' %}{% set b.cls='badge-edu' %}{% set b.icon='📚' %}
+      {% elif e.category=='Health & Medical' %}{% set b.cls='badge-health' %}{% set b.icon='🏥' %}
+      {% endif %}
+      <div class="transaction-row">
+        <div class="transaction-cell transaction-cell-date">
+          <div class="transaction-date">{{ e.date }}</div>
+        </div>
+        <div class="transaction-cell transaction-cell-desc">
+          <div class="expense-title">{{ e.title }}</div>
+        </div>
+        <div class="transaction-cell transaction-cell-cat">
+          <span class="badge {{ b.cls }}">{{ b.icon }} {{ e.category }}</span>
+        </div>
+        <div class="transaction-cell transaction-cell-amount col-amount">₹{{ "{:,.2f}".format(e.amount) }}</div>
+        <div class="transaction-cell transaction-cell-action">
+          <form method="POST" action="{{ url_for('delete_expense',expense_id=e.id) }}" onsubmit="return confirm('Delete this expense?')">
+            <button type="submit" class="del-btn" title="Delete">🗑</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span class="e-icon">🔍</span>
+      <h4>No results found</h4>
+      <p>Try adjusting your search or filter, or add a new expense to get started.</p>
+      <a href="{{ url_for('add_expense') }}" class="btn btn-primary btn-sm">Add Expense</a>
+    </div>
     {% endif %}
-    <tr>
-      <td class="col-muted">{{ loop.index }}</td>
-      <td class="col-muted">{{ e.date }}</td>
-      <td><strong>{{ e.title }}</strong></td>
-      <td><span class="badge {{ b.cls }}">{{ b.icon }} {{ e.category }}</span></td>
-      <td class="col-amount">₹{{ "{:,.2f}".format(e.amount) }}</td>
-      <td class="col-muted">{{ e.note or "—" }}</td>
-      <td>
-        <form method="POST" action="{{ url_for('delete_expense',expense_id=e.id) }}" onsubmit="return confirm('Delete this expense?')">
-          <button type="submit" class="del-btn" title="Delete">🗑</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <div class="empty-state">
-    <span class="e-icon">🔍</span>
-    <h4>No results found</h4>
-    <p>Try adjusting your search or filter</p>
   </div>
-  {% endif %}
 </div>
 {% endblock %}

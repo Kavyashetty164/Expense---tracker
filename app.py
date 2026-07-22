@@ -24,6 +24,7 @@ def current_user():
 
 # ── Auth ──────────────────────────────────────
 @app.route("/login", methods=["GET","POST"])
+@app.route("/signin", methods=["GET","POST"])
 def login():
     if "user_id" in session: return redirect(url_for("index"))
     if request.method == "POST":
